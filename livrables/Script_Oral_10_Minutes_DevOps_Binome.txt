@@ -1,0 +1,70 @@
+PRÉSENTATION DE 10 MINUTES
+Toi : diapositives 1 à 7, 0:00 à 5:00.
+Ton binôme : diapositives 8 à 14, 5:00 à 10:00.
+Les repères incluent les pauses et changements de diapositives. Répéter avec un chronomètre.
+La démonstration en direct et les questions ne sont pas comprises dans les dix minutes.
+
+DIAPOSITIVE 1 — Gestion des étudiants
+TOI — 0:00–0:25
+Bonjour à tous. Nous présentons notre système de gestion des étudiants pour les universités et les écoles supérieures. Nous allons expliquer les étapes de réalisation, depuis le besoin et le modèle de données jusqu’au prototype. Nous insisterons ensuite sur le DevOps, c’est-à-dire la façon de vérifier, empaqueter et exploiter l’application de manière reproductible.
+
+DIAPOSITIVE 2 — 1. Définir le besoin et les utilisateurs
+TOI — 0:25–1:05
+Nous avons commencé par définir les utilisateurs et les opérations indispensables. Le personnel doit retrouver une fiche, enregistrer une inscription et suivre les résultats. L’étudiant doit consulter ses informations sans accéder à celles des autres. Nous avons donc retenu trois rôles : administrateur, agent et étudiant. Le périmètre couvre aussi l’import CSV, les demandes de documents et le pilotage des promotions. Pour les calculs et les alertes, nous avons choisi des règles de démonstration. Leur validation avec un établissement fait partie des prochaines étapes.
+
+DIAPOSITIVE 3 — 2. Concevoir le modèle de données
+TOI — 1:05–1:50
+La conception distingue la fiche étudiante de son inscription annuelle. Une même fiche peut avoir plusieurs inscriptions au fil des années. Chaque inscription précise l’année, la filière et le niveau, qui déterminent les modules associés. Une note et une absence se rattachent ensuite à cette inscription et à un module. La base impose un matricule unique et une seule inscription par étudiant et par année. Les clés étrangères évitent les références inexistantes. Les contraintes protègent aussi les données historiques, par exemple lorsqu’un module possède déjà des notes ou des absences.
+
+DIAPOSITIVE 4 — 3. Organiser l’architecture applicative
+TOI — 1:50–2:35
+Pour l’architecture, nous avons choisi une application Python modulaire avec une interface HTML, CSS et JavaScript. Le navigateur communique en HTTP avec le serveur WSGI. Celui-ci applique les contrôles puis accède à SQLite avec des requêtes paramétrées. Le code sépare le registre, la sécurité, la pédagogie, le suivi et le portail. Cette organisation permet de faire évoluer un domaine sans concentrer toute la logique dans un seul fichier. Nous conservons un service unique pour simplifier le prototype. Le conteneur Docker apporte ensuite un environnement commun pour son exécution.
+
+DIAPOSITIVE 5 — 4. Réaliser les fonctions métier
+TOI — 2:35–3:30
+Nous avons réalisé les fonctions par parcours, en commençant par le registre et les inscriptions, puis en ajoutant le suivi pédagogique. Les notes sont comprises entre zéro et vingt et les coefficients déterminent la moyenne. L’exemple affiché donne quatorze virgule vingt-neuf sur vingt. Une note manquante ne devient jamais automatiquement un zéro. Le classement ne compare que des bulletins complets d’un même cursus. Pour les absences, la saisie conserve la date, l’horaire et la justification, avec un refus des séances qui se chevauchent. Enfin, l’import CSV propose un aperçu et bloque le lot entier si une ligne est invalide. Ces contrôles préviennent les incohérences dès l’enregistrement.
+
+DIAPOSITIVE 6 — 5. Protéger l’accès au dossier étudiant
+TOI — 3:30–4:15
+Nous avons ensuite ajouté la connexion et l’espace étudiant. Le serveur déduit l’identité à partir de la session et refuse l’accès aux dossiers d’autrui, même en modifiant directement l’adresse. Les mots de passe utilisent PBKDF2 et les formulaires possèdent un jeton CSRF. Les sessions expirent et peuvent être révoquées. Pour les documents, l’étudiant envoie une demande et le personnel décide de son traitement. Une approbation conserve un instantané des informations pour préserver le document émis après une correction ultérieure. Cette version produit des documents de démonstration imprimables.
+
+DIAPOSITIVE 7 — 6. Versionner et préparer l’intégration
+TOI — 4:15–5:00
+Le DevOps commence aussi par la gestion des changements. Git conserve les versions du code et permet de comprendre une modification ou de retrouver une version précédente. Le dépôt GitHub sert de point de partage pour le binôme. Avant d’envoyer une modification, la démarche consiste à examiner les fichiers, lancer les tests, créer un commit cohérent puis pousser le code. Le fichier gitignore exclut la base locale afin de séparer les données et les sources. Une pull request peut servir à relire les changements avant intégration. Je passe maintenant la parole à mon binôme pour détailler l’environnement Docker et la chaîne de vérification.
+
+DIAPOSITIVE 8 — 7. Construire une image Docker reproductible
+TON BINÔME — 5:00–5:50
+Docker permet de décrire l’environnement de l’application dans un fichier versionné. Notre image part de Python trois point douze slim. Elle définit le répertoire de travail et les variables utiles, puis copie les modules Python et les fichiers de l’interface. Le processus s’exécute avec un utilisateur dédié, sans privilèges administrateur. La commande de démarrage lance le serveur Python. Le fichier dockerignore limite le contenu transmis à la construction : la base locale et les livrables de présentation ne font pas partie de l’image. Cette configuration facilite la reproduction de l’environnement sur une autre machine équipée de Docker.
+
+DIAPOSITIVE 9 — 8. Démarrer le service avec Docker Compose
+TON BINÔME — 5:50–6:30
+Compose regroupe les paramètres d’exécution du service. Le port huit mille du conteneur est exposé uniquement sur l’adresse locale de la machine. La base SQLite se trouve dans un volume nommé, indépendant du cycle de vie du conteneur. Ainsi, arrêter puis recréer le service conserve les données. Un contrôle de santé appelle régulièrement la route health. La commande affichée construit l’image, démarre le service en arrière-plan et attend son état de santé. Pour un premier démarrage, le jeu fictif est ajouté séparément avec la commande de préparation de la démonstration.
+
+DIAPOSITIVE 10 — 9. Automatiser les contrôles avec GitHub Actions
+TON BINÔME — 6:30–7:30
+L’intégration continue transforme les vérifications en une procédure répétable. Notre workflow GitHub Actions se déclenche sur un push, une pull request ou une exécution manuelle. Le runner Ubuntu récupère le dépôt, prépare Python trois point douze et exécute les tests. Si ces tests réussissent, il construit l’image et démarre le service avec Compose en attendant son état de santé. Il vérifie ensuite la route health et le contenu de la page de connexion. En cas d’échec, il affiche les journaux pour faciliter le diagnostic. Il arrête enfin le service, même si une étape précédente a échoué. Le fichier est configuré et les vérifications locales passent. Il faut encore confirmer l’exécution distante après publication de la version actuelle. Ce workflow réalise la CI et la validation du conteneur. Le déploiement automatique en production reste à ajouter.
+
+DIAPOSITIVE 11 — 10. Vérifier les parcours avec 52 tests
+TON BINÔME — 7:30–8:15
+Les tests automatisés vérifient le comportement de l’application à travers ses requêtes et ses données. Chaque scénario utilise une base temporaire pour éviter de modifier les dossiers de démonstration. Les cinquante-deux tests passent sur la version locale vérifiée. Ils couvrent le registre, les inscriptions, les permissions, les moyennes, les absences et les documents. Ils vérifient aussi les imports atomiques et les sauvegardes. Nous avons ajouté des tests de régression après les problèmes rencontrés, pour qu’une modification future ne réintroduise pas le même défaut. Ces résultats soutiennent la démonstration, sans constituer une validation complète pour un usage réel en établissement.
+
+DIAPOSITIVE 12 — 11. Préparer l’exploitation et la reprise
+TON BINÔME — 8:15–9:00
+Le volet exploitation repose sur des outils simples. Le contrôle de santé confirme que le service répond et accède aux tables essentielles. Les journaux du conteneur aident à analyser les erreurs HTTP, tandis que le journal applicatif conserve les opérations avec leur compte responsable. Pour les données, le volume persistant conserve la base lors des redémarrages, mais il ne remplace pas une sauvegarde. Notre outil crée une copie cohérente et vérifie l’intégrité SQLite. La restauration se fait vers un nouveau fichier pour préserver la source. Les sessions sont retirées de la copie, ce qui impose une nouvelle connexion après restauration.
+
+DIAPOSITIVE 13 — 12. Corriger puis ajouter un test de régression
+TON BINÔME — 9:00–9:35
+Deux corrections illustrent notre démarche d’amélioration. Une connexion inactive du navigateur pouvait bloquer le serveur : le traitement parallèle et un délai d’attente ont corrigé ce cas, puis un test le reproduit. Une autre difficulté concernait les fiches sans inscription annuelle. Le parcours propose maintenant de créer l’inscription et revient au suivi demandé. Les tests vérifient ce comportement pour les notes, les bulletins et les absences. Le cycle est donc : reproduire le problème, corriger, tester et vérifier le service local.
+
+DIAPOSITIVE 14 — 13. Consolider la CI puis préparer le déploiement
+TON BINÔME — 9:35–10:00
+Nous disposons donc d’une application fonctionnelle en local, d’un environnement Docker et d’une suite de tests automatisés. Les prochaines étapes sont de publier la version actuelle, confirmer le workflow sur GitHub, puis préparer le serveur de production et HTTPS. Nous compléterons ensuite le déploiement automatique et la supervision. Le projet nous a permis de relier développement, vérification et exploitation. Merci pour votre attention.
+
+POUR LES QUESTIONS
+CI : tests et contrôles automatiques à chaque changement publié.
+CD : livraison ou déploiement automatisé, à ajouter au projet.
+Image : modèle construit à partir du Dockerfile. Conteneur : instance en exécution.
+Volume : persistance des données. Sauvegarde : copie permettant une reprise.
+WSGI : interface entre le serveur HTTP Python et l’application.
+Règles fictives : validation à 10/20 pour un bulletin complet, alerte à 6 h non justifiées.
+Aucun succès GitHub Actions distant ni déploiement public n’est affirmé.

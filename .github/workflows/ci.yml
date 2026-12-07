@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version: "3.12"
       - name: Tester les parcours étudiant
         run: python -m unittest -v
       - name: Construire et démarrer le conteneur
@@ -18,7 +18,7 @@ jobs:
       - name: Vérifier le service et la page
         run: |
           curl --fail --silent --show-error http://127.0.0.1:8000/health
-          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -F "Registre des étudiants"
+          curl --fail --silent --show-error http://127.0.0.1:8000/connexion | grep -F "Se connecter"
       - name: Afficher les journaux en cas d’échec
         if: failure()
         run: docker compose logs

@@ -1,4 +1,11 @@
 **
 !app.py
 !style.css
+!sauvegarde.py
+!securite.py
+!pedagogie.py
+!importation.py
+!suivi.py
+!plateforme.js
+!portail.py
 !Dockerfile
